@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="description" content="大字、離線嘅血壓藥食藥提醒網頁版。定時提醒、今日清單、已食記錄、日曆匯出。">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="血壓藥提提你">
+  <title>血壓藥提提你（網頁版）</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="title-block">
+        <h1>血壓藥提提你</h1>
+        <p class="subtitle">網頁版 · 老豆嘅食藥提醒</p>
+      </div>
+      <button id="installHeaderBtn" class="btn btn-small btn-tonal" type="button" hidden>安裝 App</button>
+    </header>
+
+    <main id="main">
+      <section id="panel-today" class="tab-panel" data-panel="today" aria-labelledby="tab-today">
+        <div id="permissionBanner" class="banner banner-warn" hidden>
+          <div class="banner-copy">
+            <strong id="permissionBannerTitle">通知未開啟</strong>
+            <p id="permissionBannerText"></p>
+          </div>
+          <button id="permissionBannerBtn" class="btn btn-small btn-primary" type="button">開啟通知</button>
+        </div>
+
+        <section id="nextCard" class="next-card" aria-live="polite">
+          <div id="nextLabel" class="next-label">下次食藥</div>
+          <div id="nextTime" class="next-time">未設定</div>
+          <div id="nextDetail" class="next-detail">撳下面「新增藥物」開始設定</div>
+        </section>
+
+        <div class="section-head">
+          <h2>今日食藥</h2>
+          <span id="todayDate" class="date-chip"></span>
+        </div>
+        <div id="todaySummary" class="summary-line"></div>
+        <div id="todayList" class="list" role="list"></div>
+        <div id="todayEmpty" class="empty-card" hidden>
+          <p>今日未有食藥提醒。</p>
+          <button id="todayAddBtn" class="btn btn-primary btn-block" type="button">＋ 新增第一種藥</button>
+        </div>
+
+        <div id="calendarHint" class="banner banner-info" hidden>
+          <div class="banner-copy">
+            <strong>想關咗個網頁都收到提醒？</strong>
+            <p>網頁版通知只會喺頁面開住嗰陣響。可以下載日曆提醒，畀手機日曆 app 每日準時提你。</p>
+          </div>
+          <button id="calendarHintBtn" class="btn btn-small btn-tonal" type="button">下載日曆</button>
+        </div>
+      </section>
+
+      <section id="panel-meds" class="tab-panel" data-panel="meds" aria-labelledby="tab-meds" hidden>
+        <div class="section-head">
+          <h2>藥物設定</h2>
+        </div>
+        <button id="addMedBtn" class="btn btn-primary btn-block" type="button">＋ 新增藥物</button>
+        <div id="medsList" class="list"></div>
+        <div id="medsEmpty" class="empty-card" hidden>
+          <p>未設定任何藥物。<br>撳上面「新增藥物」開始輸入藥名同每日食藥時間。</p>
+        </div>
+        <p class="fine-print">每種藥可以設定多個每日時間，亦可以隨時暫停提醒。</p>
+      </section>
+
+      <section id="panel-history" class="tab-panel" data-panel="history" aria-labelledby="tab-history" hidden>
+        <div class="section-head">
+          <h2>食藥記錄</h2>
+        </div>
+        <div id="historySummary" class="summary-line"></div>
+        <div id="historyList" class="list"></div>
+        <div id="historyEmpty" class="empty-card" hidden>
+          <p>未有食藥記錄。<br>喺主頁確認已食藥之後，呢度會顯示記錄。</p>
+        </div>
+        <p class="fine-print">記錄只儲存喺呢個瀏覽器，最多保留 180 日。</p>
+      </section>
+
+      <section id="panel-settings" class="tab-panel" data-panel="settings" aria-labelledby="tab-settings" hidden>
+        <div class="section-head">
+          <h2>提醒設定</h2>
+        </div>
+
+        <div class="card">
+          <div class="card-title">通知</div>
+          <p id="notifStatus" class="status-line">檢查緊通知權限…</p>
+          <p id="notifHint" class="card-copy"></p>
+          <div class="button-row">
+            <button id="requestNotifBtn" class="btn btn-primary" type="button">開啟通知</button>
+            <button id="testNotifBtn" class="btn btn-tonal" type="button">試一次通知</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">日曆提醒（關咗網頁都收到）</div>
+          <p class="card-copy">下載 <code>.ics</code> 日曆檔，再用 Google 日曆、Apple 日曆或手機日曆匯入。每個食藥時間會每日重複，由日曆 app 負責響鬧。</p>
+          <button id="downloadIcsBtn" class="btn btn-primary btn-block" type="button">下載日曆提醒 (.ics)</button>
+          <p class="fine-print">改咗食藥時間之後，請刪除舊日曆提醒，再重新下載同匯入。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">頁面響聲</div>
+          <label class="switch-row">
+            <span>網頁開住嗰陣響鈴提示</span>
+            <input id="soundToggle" class="switch" type="checkbox" checked>
+          </label>
+          <p class="card-copy">個別手機／瀏覽器會封鎖自動播放；如果聽唔到聲，可以試吓先撳「試響聲」。</p>
+          <button id="testSoundBtn" class="btn btn-tonal" type="button">試響聲</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">安裝到主畫面</div>
+          <p class="card-copy">安裝成 PWA 之後，可以好似普通 app 咁由主畫面打開，亦可以喺離線時使用。</p>
+          <button id="installBtn" class="btn btn-tonal" type="button" hidden>安裝 App</button>
+          <p id="installHint" class="fine-print"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">備份與還原</div>
+          <p class="card-copy">備份會包含藥物設定同食藥記錄，只會下載到你部機，唔會上傳。</p>
+          <div class="button-row">
+            <button id="exportDataBtn" class="btn btn-tonal" type="button">匯出備份</button>
+            <button id="importDataBtn" class="btn btn-tonal" type="button">匯入備份</button>
+          </div>
+          <input id="importFileInput" type="file" accept="application/json,.json" hidden>
+        </div>
+
+        <div class="card card-danger">
+          <div class="card-title">清除資料</div>
+          <p class="card-copy">會刪除呢個瀏覽器入面所有藥物、記錄同設定，冇得復原。</p>
+          <button id="clearDataBtn" class="btn btn-danger" type="button">清除所有資料</button>
+        </div>
+
+        <div class="limitations">
+          <strong>網頁版限制</strong>
+          <p>瀏覽器唔會喺網頁完全關閉之後定時叫醒你；網頁通知需要頁面／PWA 開住。最可靠嘅方法係下載日曆提醒，或者使用 Android 版嘅系統鬧鐘。</p>
+          <p>網頁版同 Android 版嘅資料分開儲存，唔會自動同步。呢個網頁唔會將你嘅資料上傳到任何伺服器。</p>
+        </div>
+
+        <p class="about-line">血壓藥提提你（網頁版）v1.0.0 · <a href="https://github.com/D-HKD/bp-med-reminder" target="_blank" rel="noopener">原始碼</a> · <a href="https://github.com/D-HKD/bp-med-reminder/releases/latest" target="_blank" rel="noopener">Android 版</a></p>
+      </section>
+    </main>
+  </div>
+
+  <nav id="tabbar" class="tabbar" aria-label="主頁分頁">
+    <button id="tab-today" class="tab-btn is-active" type="button" data-tab="today" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <span>今日</span>
+    </button>
+    <button id="tab-meds" class="tab-btn" type="button" data-tab="meds">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="8.5" width="18.4" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M8.5 8.5l7 7" fill="none"/></svg>
+      <span>藥物</span>
+    </button>
+    <button id="tab-history" class="tab-btn" type="button" data-tab="history">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none"/><path d="M12 7v5l3.2 2" fill="none"/></svg>
+      <span>記錄</span>
+    </button>
+    <button id="tab-settings" class="tab-btn" type="button" data-tab="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.7 7.7 0 0 0 .1-1 7.7 7.7 0 0 0-.1-1l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5 2.1 1.6a7.7 7.7 0 0 0-.1 1 7.7 7.7 0 0 0 .1 1l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
+      <span>設定</span>
+    </button>
+  </nav>
+
+  <dialog id="medDialog" class="sheet-dialog" aria-labelledby="medDialogTitle">
+    <form id="medForm" novalidate>
+      <div class="dialog-head">
+        <h2 id="medDialogTitle">新增藥物</h2>
+        <button id="medCloseBtn" class="icon-btn" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field">
+          <span>藥名</span>
+          <input id="medName" type="text" maxlength="60" autocomplete="off" placeholder="例如：血壓藥" required>
+        </label>
+        <label class="field">
+          <span>份量（可留空）</span>
+          <input id="medDosage" type="text" maxlength="60" autocomplete="off" placeholder="例如：1 粒">
+        </label>
+        <label class="field">
+          <span>備註（可留空）</span>
+          <input id="medNote" type="text" maxlength="120" autocomplete="off" placeholder="例如：飯後食">
+        </label>
+        <div class="field">
+          <span class="field-label">每日食藥時間</span>
+          <div id="timesList" class="times-list"></div>
+          <button id="addTimeBtn" class="btn btn-tonal btn-block" type="button">＋ 加一個時間</button>
+        </div>
+        <p id="medError" class="form-error" hidden></p>
+        <label class="switch-row">
+          <span>開啟提醒</span>
+          <input id="medEnabled" class="switch" type="checkbox" checked>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button id="deleteMedBtn" class="btn btn-text btn-danger-text" type="button" hidden>刪除此藥物</button>
+        <span class="dialog-spacer"></span>
+        <button id="medCancelBtn" class="btn btn-ghost" type="button">取消</button>
+        <button id="medSaveBtn" class="btn btn-primary" type="submit">儲存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="sheet-dialog confirm-dialog" aria-labelledby="confirmTitle">
+    <div class="dialog-head">
+      <h2 id="confirmTitle">確認</h2>
+    </div>
+    <div class="dialog-body">
+      <p id="confirmMessage" class="confirm-message"></p>
+    </div>
+    <div class="dialog-actions">
+      <span class="dialog-spacer"></span>
+      <button id="confirmCancelBtn" class="btn btn-ghost" type="button">取消</button>
+      <button id="confirmOkBtn" class="btn btn-primary" type="button">確定</button>
+    </div>
+  </dialog>
+
+  <dialog id="alarmDialog" class="alarm-dialog" aria-labelledby="alarmLabel">
+    <div class="alarm-inner">
+      <button id="alarmCloseBtn" class="alarm-close icon-btn" type="button" aria-label="暫時關閉">×</button>
+      <div id="alarmLabel" class="alarm-label">食藥時間到了</div>
+      <div id="alarmTime" class="alarm-time">晚上 8:00</div>
+      <div class="alarm-card">
+        <div id="alarmMed" class="alarm-med">血壓藥</div>
+        <div id="alarmDose" class="alarm-dose"></div>
+        <div id="alarmNote" class="alarm-note"></div>
+      </div>
+      <button id="alarmTakenBtn" class="btn btn-alarm-taken btn-block" type="button">已食藥</button>
+      <button id="alarmSnoozeBtn" class="btn btn-alarm-snooze btn-block" type="button">遲 10 分鐘再提我</button>
+      <p class="alarm-hint">撳「已食藥」之後，提醒會自動停止。</p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <div class="noscript">呢個網頁版需要 JavaScript。請開啟 JavaScript 之後再試。</div>
+  </noscript>
+
+  <script src="reminder-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

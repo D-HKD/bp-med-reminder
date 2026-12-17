@@ -1,0 +1,46 @@
+{
+  "id": "./",
+  "name": "血壓藥提提你（網頁版）",
+  "short_name": "血壓藥提提你",
+  "description": "大字、離線嘅血壓藥食藥提醒網頁版。定時提醒、今日清單、已食記錄、日曆匯出。",
+  "lang": "zh-Hant-HK",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F8F8",
+  "theme_color": "#0F766E",
+  "categories": ["health", "medical"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "今日食藥",
+      "short_name": "今日",
+      "url": "./#today"
+    },
+    {
+      "name": "新增藥物",
+      "short_name": "新增藥物",
+      "url": "./#meds"
+    }
+  ]
+}

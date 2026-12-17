@@ -1,15 +1,48 @@
 # 血壓藥提提你（BpMed Reminder）
 
-一個離線、大字、以系統鬧鐘為本嘅 Android 食藥提醒 app，為屋企人每日定時定候提醒食血壓藥而設。
+一個大字、離線嘅食藥提醒 app：Android 版用系統鬧鐘，網頁版係可以安裝嘅 PWA。
 
-- 語言：Kotlin + Android Views（Material 3，大字形界面）
-- 系統：Android 8.0（API 26）或以上
-- 版本：v1.0.0
-- 私隱：**冇 INTERNET 權限**，所有藥物同記錄只留喺手機
+- **Android 版**：Kotlin + Android Views（Material 3）；Android 8.0（API 26）或以上；[下載 APK](https://github.com/D-HKD/bp-med-reminder/releases/latest)
+- **網頁版（PWA）**：HTML / CSS / JavaScript，免安裝，[立即使用](https://d-hkd.github.io/bp-med-reminder/)
+- **版本**：Android v1.0.0；網頁版 v1.0.0
+- **私隱**：Android 版冇 INTERNET 權限，資料只留手機；網頁版冇後端，資料只存喺瀏覽器
 
 > ⚠️ 呢個 app 只係提醒工具，唔會提供醫療建議。藥名、份量、食藥時間同漏食處理方法，請跟從醫生或藥劑師指示。
 
-## 功能
+## 網頁版（PWA）
+
+網址：<https://d-hkd.github.io/bp-med-reminder/>
+
+- **今日主頁**：大字顯示下次食藥、今日食藥清單、每劑狀態（未夠鐘／未食／已食／已錯過）。
+- **大字到鐘提醒**：頁面開住時到鐘會彈出大字畫面，可以撳「已食藥」或「遲 10 分鐘再提我」；亦可以撳「試一次通知」。
+- **通知、響聲、震動**：允許通知之後，頁面開住時會出系統通知；頁面亦會響鈴提示（要先撳一下頁面解鎖音訊）；震動視乎手機支援。
+- **藥物設定**：每種藥可以設定多個每日時間、份量同備註，可以暫停、編輯或刪除。
+- **重提機制**：未確認已食之前每 5 分鐘再提，最多維持 2 小時；「遲 10 分鐘」會於 10 分鐘後再提。
+- **食藥記錄**：保留最近 180 日、最多 2000 條記錄，睇到應食同實際食藥時間。
+- **日曆提醒（最可靠）**：下載 `.ics` 日曆檔，再匯入 Google 日曆、Apple 日曆或手機日曆；每個食藥時間每日重複，手機日曆 app 會負責響鬧，關咗網頁都收到。
+- **備份與還原**：可以匯出／匯入 JSON 備份；資料只存喺瀏覽器 `localStorage`，唔會上傳。
+- **離線用**：第一次成功載入之後，Service Worker 會快取靜態檔案。
+- **安裝成 PWA**：Android Chrome 右上角 ⋮ →「安裝應用程式」；iPhone Safari 分享掣 →「加入主畫面」。
+
+### 網頁版限制（重要）
+
+- 網頁通知、頁面響聲同大字提醒只會喺**頁面／PWA 開住**嗰陣運作；完全關閉頁面之後，瀏覽器唔會定時叫醒你。
+- 想「關咗頁面都收到提醒」，請用日曆提醒（下載 `.ics` 匯入日曆），或者用 Android 版。
+- 網頁通知需要 HTTPS（GitHub Pages 已提供）同使用者允許；iPhone 亦要先將 PWA 加入主畫面。
+- 頁面響聲受瀏覽器自動播放政策同手機靜音模式影響；第一次使用要喺頁面撳一下先解鎖音訊。
+- 網頁版同 Android 版嘅藥物、記錄係兩套獨立資料，**唔會自動同步**。
+- 改咗食藥時間之後，請刪除舊日曆事件，再重新下載同匯入。
+
+### 預覽
+
+<p>
+  <img src="screenshots/web/web-today.png" alt="網頁版今日食藥清單" width="260">
+  <img src="screenshots/web/web-alarm.png" alt="網頁版到鐘大字提醒" width="260">
+</p>
+
+更多截圖：[藥物設定](screenshots/web/web-meds.png) · [新增／編輯藥物](screenshots/web/web-med-dialog.png) · [提醒設定](screenshots/web/web-settings.png)
+
+## Android 版功能
 
 - **每日定時提醒**：一種藥可以設定多個時間（例如早上 8:00、晚上 8:00），每種藥可以獨立開關。
 - **可靠鬧鐘**：用 `AlarmManager.setAlarmClock()` 排程，重開機、改時間或改時區之後會自動重新排程。
@@ -88,6 +121,7 @@ Android 每次改版都會加強省電限制，唔同牌子嘅出廠設定亦都
 - 藥物、記錄、待確認狀態存喺 `SharedPreferences`；`android:allowBackup="false"`，所以唔會自動備份去雲端。
 - 所有資料只喺呢部手機。轉機或解除安裝之前請自行備份（目前冇內建匯出功能）。
 - 如需清除所有資料：Android 設定 › 應用程式 › 血壓藥提提你 › 儲存空間 › 清除資料（會刪除所有藥物同記錄）。
+- 網頁版由 GitHub Pages 提供靜態檔案；冇後端、冇分析、冇廣告，你輸入嘅藥物同記錄只會存喺你部機瀏覽器嘅 `localStorage`，唔會上傳。網頁版同 Android 版資料唔會同步。
 
 ## 開發與建置
 
@@ -116,6 +150,24 @@ Release APK：
 - 如果專案外面有 `../bp-signing/signing.properties`（keystore 同密碼唔會 commit 入 repo），release 會用該簽名；
 - 冇 signing.properties 時，release 會 fallback 用 debug 簽名，方便 CI 同 fresh clone 產生可以安裝嘅 APK。
 - `.github/workflows/android.yml` 會喺每次 push 執行單元測試、build debug APK，並上傳 artifact。
+- `.github/workflows/web.yml` 會喺每次 push 執行網頁版核心邏輯同靜態網站測試。
+
+### 網頁版開發
+
+網頁版係靜態 PWA，放喺 `docs/`，冇 build step：
+
+```powershell
+# 本地預覽（Service Worker 需要 localhost 或 HTTPS）
+python -m http.server 8788 --directory docs
+
+# 執測試（Node 20+）
+node --test tests/web/reminder-core.test.cjs tests/web/static-site.test.cjs
+```
+
+- `docs/reminder-core.js`：純邏輯（排程、狀態、歷史清理、.ics 產生），瀏覽器同 Node 測試共用。
+- `docs/app.js`：介面、localStorage、通知、snooze、備份同 Service Worker 溝通。
+- `docs/sw.js`：離線快取同通知 click 處理。
+- 另外喺本地用 Playwright（headless Chrome）跑過完整流程；呢啲 E2E 測試唔會入 CI，避免依賴大型瀏覽器下載。
 
 ### 專案結構
 
@@ -128,9 +180,13 @@ app/src/main/java/hk/danie/bpmed/
 ├── reminder/    AlarmScheduler、AlarmReceiver、BootReceiver、ReminderEngine
 ├── ui/          MainActivity、EditMedicationActivity、AlarmActivity、HistoryActivity、PermissionsActivity
 └── util/        PermissionUtils
+
+docs/            網頁版 PWA（index.html、app.js、styles.css、reminder-core.js、sw.js、manifest.json、icons/）
+screenshots/web/ 網頁版截圖
+tests/web/       網頁版 Node 測試
 ```
 
-單元測試覆蓋：下次食藥時間計算、狀態（未夠鐘／未食／已食／已錯過）、今日清單排序、已食記錄去重同過期清理、JSON 編解碼容錯。另外有 Robolectric 測試，會真正建立主頁、新增藥物頁、鬧鐘頁、通知 action 同 snooze 流程，檢查 UI 通唔通。
+Android 單元測試覆蓋：下次食藥時間計算、狀態（未夠鐘／未食／已食／已錯過）、今日清單排序、已食記錄去重同過期清理、JSON 編解碼容錯。另外有 Robolectric 測試，會真正建立主頁、新增藥物頁、鬧鐘頁、通知 action 同 snooze 流程，檢查 UI 通唔通。網頁版核心測試覆蓋相同嘅排程、狀態、歷史清理同 `.ics` 產生；本地亦用 headless Chrome 跑過新增／編輯／刪除、通知、snooze、URL 及 Service Worker action、離線等完整流程。
 
 ## License
 
