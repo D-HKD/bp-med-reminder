@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="teal_900">#0B3B38</color>
+    <color name="teal_700">#0F766E</color>
+    <color name="teal_600">#0D9488</color>
+    <color name="teal_100">#CCFBF1</color>
+    <color name="teal_50">#F0FDFA</color>
+
+    <color name="amber_900">#78350F</color>
+    <color name="amber_700">#B45309</color>
+    <color name="amber_100">#FEF3C7</color>
+
+    <color name="red_700">#B91C1C</color>
+    <color name="red_100">#FEE2E2</color>
+    <color name="green_700">#15803D</color>
+    <color name="green_100">#DCFCE7</color>
+
+    <color name="bg">#F4F8F8</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#14201F</color>
+    <color name="ink_muted">#51605E</color>
+    <color name="divider">#CFDDDB</color>
+    <color name="chip_neutral">#E3ECEA</color>
+    <color name="white">#FFFFFF</color>
+
+    <color name="surface_container_lowest">#FFFFFF</color>
+    <color name="surface_container_low">#FAFCFC</color>
+    <color name="surface_container">#F1F6F5</color>
+    <color name="surface_container_high">#EAF1F0</color>
+    <color name="surface_container_highest">#E4ECEB</color>
+    <color name="surface_variant">#E7EFEE</color>
+    <color name="on_surface_variant">#3F4C4A</color>
+    <color name="outline">#7A8A88</color>
+    <color name="outline_variant">#C6D2D0</color>
+    <color name="error_container">#FEE2E2</color>
+    <color name="on_error_container">#7F1D1D</color>
+</resources>

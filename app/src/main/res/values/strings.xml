@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">血壓藥提提你</string>
+
+    <string name="main_title">血壓藥提提你</string>
+    <string name="main_subtitle">老豆嘅食藥提醒</string>
+    <string name="history_button">記錄</string>
+    <string name="next_label">下次食藥</string>
+    <string name="next_none_time">未設定</string>
+    <string name="next_none_med">撳右下角「新增藥物」開始設定</string>
+    <string name="next_now">而家要食藥</string>
+    <string name="today_title">今日食藥</string>
+    <string name="today_empty">今日未有食藥提醒</string>
+    <string name="meds_title">藥物設定</string>
+    <string name="meds_empty">第一步：撳右下角「新增藥物」，\n輸入藥名同每日食藥時間。</string>
+    <string name="add_medication">新增藥物</string>
+    <string name="permission_banner_title">仲有設定未完成</string>
+    <string name="permission_banner_detail">仲未完成：%1$s。完成之後提醒會更準時可靠。</string>
+    <string name="permission_banner_button">去檢查設定</string>
+
+    <string name="permission_title">提醒設定</string>
+    <string name="permission_intro">以下設定可以避免手機瞓覺、鎖屏或者省電時提你唔到。建議全部開啟。</string>
+    <string name="permission_help_title">手機牌子小貼士</string>
+    <string name="permission_help_body">• 小米 / 紅米：設定 › 應用程式 › 血壓藥提提你 › 自啟動，並將省電策略設為「無限制」。\n• 華為：手機管家 › 應用程式啟動管理 › 手動管理 › 允許自啟動同後台活動。\n• OPPO / vivo / OnePlus：設定 › 電池 › 背景耗電管理 › 允許背景運作；亦可以喺最近使用嘅應用程式畫面鎖定本 app。\n• Samsung：設定 › 電池 › 背景使用限制 › 永不睡眠嘅應用程式 › 加入本 app。</string>
+    <string name="permission_test_button">試一次通知</string>
+    <string name="permission_privacy">所有藥物同食藥記錄只會儲存喺呢部手機，唔會上傳到任何伺服器。</string>
+    <string name="permission_version">血壓藥提提你 v1.0.0</string>
+
+    <string name="back">‹ 返回</string>
+    <string name="edit_new_title">新增藥物</string>
+    <string name="edit_title">編輯藥物</string>
+    <string name="edit_name_hint">藥名（例如：血壓藥）</string>
+    <string name="edit_dosage_hint">份量（例如：1 粒，可留空）</string>
+    <string name="edit_note_hint">備註（例如：飯後食，可留空）</string>
+    <string name="edit_times_title">每日食藥時間</string>
+    <string name="edit_add_time">＋ 加一個時間</string>
+    <string name="edit_reminder_switch">開啟提醒</string>
+    <string name="edit_save">儲存</string>
+    <string name="edit_delete">刪除此藥物</string>
+    <string name="edit_remove_time">移除</string>
+    <string name="edit_name_error">請輸入藥名</string>
+    <string name="edit_times_error">請最少設定一個食藥時間</string>
+
+    <string name="history_title">食藥記錄</string>
+    <string name="history_summary">共 %1$d 次食藥記錄</string>
+    <string name="history_day_header">%1$s（%2$d 次）</string>
+    <string name="history_empty">未有食藥記錄。\n喺主頁確認已食藥之後，呢度會顯示記錄。</string>
+    <string name="history_privacy">記錄只儲存喺呢部手機，最多保留 180 日。</string>
+
+    <string name="alarm_title_label">食藥時間到了</string>
+    <string name="alarm_taken">已食藥</string>
+    <string name="alarm_snooze">遲 10 分鐘再提我</string>
+    <string name="alarm_hint">撳「已食藥」之後，提醒會自動停止。</string>
+
+    <string name="test_notification_sent">已發出測試通知，你應該會聽到提示聲。</string>
+    <string name="test_notification_blocked">請先開啟通知權限。</string>
+</resources>
