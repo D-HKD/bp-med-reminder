@@ -853,6 +853,29 @@ dialog::backdrop {
   margin-bottom: 10px;
 }
 
+.quick-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.chip-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--teal-100);
+  border-radius: 999px;
+  background: var(--teal-50);
+  color: var(--teal-900);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-btn:hover {
+  background: var(--teal-100);
+}
+
 .time-row {
   display: flex;
   align-items: center;
@@ -1017,8 +1040,13 @@ dialog::backdrop {
   left: 50%;
   bottom: calc(var(--nav-height) + 26px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: max-content;
-  max-width: min(90vw, 420px);
+  max-width: min(90vw, 460px);
   padding: 12px 18px;
   border-radius: 14px;
   background: var(--ink);
@@ -1027,6 +1055,27 @@ dialog::backdrop {
   line-height: 1.45;
   text-align: center;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+#toastMessage {
+  overflow-wrap: anywhere;
+}
+
+.toast-action {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--teal-700);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toast-action:hover {
+  background: var(--teal-50);
 }
 
 .noscript {
@@ -1040,6 +1089,191 @@ dialog::backdrop {
   color: var(--ink);
   font-size: 20px;
   text-align: center;
+}
+
+/* Optional extra-large text mode (Settings → 顯示 → 特大字模式) */
+html.large-text {
+  font-size: 20px;
+}
+
+html.large-text .app-header h1 {
+  font-size: 34px;
+}
+
+html.large-text .subtitle {
+  font-size: 18px;
+}
+
+html.large-text .next-label {
+  font-size: 17px;
+}
+
+html.large-text .next-time {
+  font-size: 36px;
+}
+
+html.large-text .next-detail {
+  font-size: 21px;
+}
+
+html.large-text .section-head h2 {
+  font-size: 26px;
+}
+
+html.large-text .date-chip,
+html.large-text .summary-line {
+  font-size: 18px;
+}
+
+html.large-text .dose-card {
+  grid-template-columns: 88px minmax(0, 1fr);
+}
+
+html.large-text .dose-time {
+  font-size: 30px;
+}
+
+html.large-text .dose-name {
+  font-size: 24px;
+}
+
+html.large-text .dose-meta {
+  font-size: 18px;
+}
+
+html.large-text .status-chip {
+  min-height: 46px;
+  font-size: 18px;
+}
+
+html.large-text .med-name {
+  font-size: 25px;
+}
+
+html.large-text .med-dose {
+  font-size: 18px;
+}
+
+html.large-text .med-times {
+  font-size: 20px;
+}
+
+html.large-text .med-note {
+  font-size: 17px;
+}
+
+html.large-text .history-day-head {
+  font-size: 20px;
+}
+
+html.large-text .history-clock {
+  font-size: 25px;
+}
+
+html.large-text .history-med {
+  font-size: 23px;
+}
+
+html.large-text .history-detail {
+  font-size: 18px;
+}
+
+html.large-text .btn {
+  min-height: 60px;
+  font-size: 21px;
+}
+
+html.large-text .btn-small {
+  min-height: 48px;
+  font-size: 18px;
+}
+
+html.large-text .chip-btn {
+  min-height: 48px;
+  font-size: 18px;
+}
+
+html.large-text .card-title {
+  font-size: 23px;
+}
+
+html.large-text .card-copy,
+html.large-text .limitations {
+  font-size: 19px;
+}
+
+html.large-text .switch-row {
+  font-size: 20px;
+}
+
+html.large-text .banner-copy strong {
+  font-size: 20px;
+}
+
+html.large-text .banner-copy p,
+html.large-text .fine-print {
+  font-size: 18px;
+}
+
+html.large-text .tab-btn {
+  font-size: 16px;
+}
+
+html.large-text .tab-btn svg {
+  width: 29px;
+  height: 29px;
+}
+
+html.large-text .dialog-head h2 {
+  font-size: 27px;
+}
+
+html.large-text .field > span,
+html.large-text .field-label {
+  font-size: 18px;
+}
+
+html.large-text .field input[type="text"],
+html.large-text .field input[type="time"] {
+  min-height: 62px;
+  font-size: 22px;
+}
+
+html.large-text .confirm-message {
+  font-size: 20px;
+}
+
+html.large-text .alarm-label {
+  font-size: 25px;
+}
+
+html.large-text .alarm-time {
+  font-size: clamp(54px, 15vw, 84px);
+}
+
+html.large-text .alarm-med {
+  font-size: 36px;
+}
+
+html.large-text .alarm-dose {
+  font-size: 26px;
+}
+
+html.large-text .alarm-note {
+  font-size: 21px;
+}
+
+html.large-text .btn-alarm-taken {
+  font-size: 27px;
+}
+
+html.large-text .btn-alarm-snooze {
+  font-size: 23px;
+}
+
+html.large-text .toast,
+html.large-text .toast-action {
+  font-size: 18px;
 }
 
 @media (max-width: 420px) {

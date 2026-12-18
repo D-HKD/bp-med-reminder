@@ -175,3 +175,46 @@ test("display helpers read like familiar Cantonese clock times", () => {
   assert.equal(Core.displayTime("00:30"), "凌晨 12:30");
   assert.equal(Core.formatDateHeader(localTime(day, 12, 0)), "1月15日 星期四");
 });
+
+test("share payload round-trips medication settings and rejects garbage", () => {
+  const medications = [
+    {
+      id: "bp",
+      name: "血壓藥",
+      dosage: "1 粒",
+      note: "飯後食",
+      times: ["20:00", "8:00"],
+      enabled: true
+    },
+    {
+      id: "other",
+      name: "降血脂藥",
+      dosage: "",
+      note: "",
+      times: ["08:00"],
+      enabled: false
+    }
+  ];
+
+  const encoded = Core.encodeSharePayload(medications);
+  assert.match(encoded, /^[A-Za-z0-9_-]+$/);
+  assert.deepEqual(Core.decodeSharePayload(encoded), [
+    {
+      name: "血壓藥",
+      dosage: "1 粒",
+      note: "飯後食",
+      times: ["08:00", "20:00"],
+      enabled: true
+    },
+    {
+      name: "降血脂藥",
+      dosage: "",
+      note: "",
+      times: ["08:00"],
+      enabled: false
+    }
+  ]);
+  assert.equal(Core.decodeSharePayload("this-is-not-a-valid-payload"), null);
+  assert.equal(Core.decodeSharePayload(""), null);
+  assert.deepEqual(Core.decodeSharePayload(Core.encodeSharePayload([])), []);
+});

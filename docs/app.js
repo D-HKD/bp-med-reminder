@@ -41,6 +41,8 @@
     downloadIcsBtn: document.getElementById("downloadIcsBtn"),
     soundToggle: document.getElementById("soundToggle"),
     testSoundBtn: document.getElementById("testSoundBtn"),
+    largeTextToggle: document.getElementById("largeTextToggle"),
+    shareSetupBtn: document.getElementById("shareSetupBtn"),
     installBtn: document.getElementById("installBtn"),
     installHint: document.getElementById("installHint"),
     exportDataBtn: document.getElementById("exportDataBtn"),
@@ -55,6 +57,7 @@
     medName: document.getElementById("medName"),
     medDosage: document.getElementById("medDosage"),
     medNote: document.getElementById("medNote"),
+    quickTimes: document.getElementById("quickTimes"),
     timesList: document.getElementById("timesList"),
     addTimeBtn: document.getElementById("addTimeBtn"),
     medError: document.getElementById("medError"),
@@ -74,7 +77,9 @@
     alarmNote: document.getElementById("alarmNote"),
     alarmTakenBtn: document.getElementById("alarmTakenBtn"),
     alarmSnoozeBtn: document.getElementById("alarmSnoozeBtn"),
-    toast: document.getElementById("toast")
+    toast: document.getElementById("toast"),
+    toastMessage: document.getElementById("toastMessage"),
+    toastAction: document.getElementById("toastAction")
   };
 
   const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
@@ -114,7 +119,7 @@
       medications: [],
       history: [],
       snoozes: {},
-      meta: { calendarExported: false, soundEnabled: true }
+      meta: { calendarExported: false, soundEnabled: true, largeText: false }
     };
   }
 
@@ -187,7 +192,8 @@
       snoozes: normalizeSnoozes(source.snoozes, now),
       meta: {
         calendarExported: !!(source.meta && source.meta.calendarExported),
-        soundEnabled: !(source.meta && source.meta.soundEnabled === false)
+        soundEnabled: !(source.meta && source.meta.soundEnabled === false),
+        largeText: !!(source.meta && source.meta.largeText)
       }
     };
   }
@@ -215,14 +221,38 @@
 
   // ---- Utilities ------------------------------------------------------------
 
-  function showToast(message) {
-    ui.toast.textContent = message;
-    ui.toast.hidden = false;
-    if (toastTimer) window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () {
-      ui.toast.hidden = true;
+  function applyTextSize() {
+    document.documentElement.classList.toggle("large-text", store.meta.largeText === true);
+  }
+
+  function hideToast() {
+    if (toastTimer) {
+      window.clearTimeout(toastTimer);
       toastTimer = null;
-    }, 3200);
+    }
+    ui.toast.hidden = true;
+    ui.toastAction.hidden = true;
+    ui.toastAction.onclick = null;
+  }
+
+  function showToast(message, options) {
+    const opts = options || {};
+    hideToast();
+    ui.toastMessage.textContent = message;
+    if (opts.actionLabel && typeof opts.onAction === "function") {
+      ui.toastAction.textContent = opts.actionLabel;
+      ui.toastAction.hidden = false;
+      ui.toastAction.onclick = function (event) {
+        event.preventDefault();
+        hideToast();
+        opts.onAction();
+      };
+    }
+    ui.toast.hidden = false;
+    toastTimer = window.setTimeout(
+      hideToast,
+      typeof opts.duration === "number" ? opts.duration : 3200
+    );
   }
 
   function triggerDownload(blob, filename) {
@@ -880,6 +910,7 @@
     ui.requestNotifBtn.disabled = permission !== "default";
     ui.testNotifBtn.disabled = permission !== "granted";
     ui.soundToggle.checked = store.meta.soundEnabled !== false;
+    ui.largeTextToggle.checked = store.meta.largeText === true;
 
     ui.installBtn.hidden = !installPrompt || isStandalone();
     ui.installHint.textContent = installHintText();
@@ -902,6 +933,7 @@
   }
 
   function renderAll() {
+    applyTextSize();
     const now = Date.now();
     const due = Core.pendingDoses(store.medications, store.history, now);
     lastNotificationPermission = permissionState();
@@ -1066,15 +1098,17 @@
       return entry.medId === medId && entry.scheduledAt === numericScheduledAt;
     });
 
+    let newEntry = null;
     if (!exists) {
-      store.history.push({
+      newEntry = {
         medId: medId,
         medName: med.name,
         dosage: med.dosage || "",
         time: normalizedTime,
         scheduledAt: numericScheduledAt,
         takenAt: Date.now()
-      });
+      };
+      store.history.push(newEntry);
       store.history = Core.historyPrune(store.history, Date.now());
     }
 
@@ -1085,8 +1119,35 @@
     closeNotificationsByTag("bpmed-dose-" + key);
     renderAll();
     showNextDueAlarmIfAny();
-    showToast(exists ? "呢次已經記錄過" : "已記錄：已食藥");
+    if (exists) {
+      showToast("呢次已經記錄過");
+    } else if (newEntry) {
+      showToast("已記錄：已食藥", {
+        actionLabel: "撤銷",
+        duration: 8000,
+        onAction: function () {
+          undoTaken(newEntry);
+        }
+      });
+    }
     return true;
+  }
+
+  function undoTaken(entry) {
+    if (!entry) return;
+    const before = store.history.length;
+    store.history = store.history.filter(function (item) {
+      return !(
+        item.medId === entry.medId &&
+        item.scheduledAt === entry.scheduledAt &&
+        item.takenAt === entry.takenAt
+      );
+    });
+    if (store.history.length === before) return;
+    saveStore();
+    renderAll();
+    showToast("已撤銷已食記錄");
+    tick();
   }
 
   function snoozeDose(medId, time, scheduledAt) {
@@ -1384,6 +1445,113 @@
     handleReminderAction({ action: action, data: data });
   }
 
+  // ---- Shareable setup link -------------------------------------------------
+
+  function buildShareUrl() {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "#setup=" + Core.encodeSharePayload(store.medications);
+    return url.href;
+  }
+
+  async function shareSetup() {
+    if (store.medications.length === 0) {
+      showToast("未有藥物設定可以分享");
+      return;
+    }
+    const url = buildShareUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "血壓藥提提你：食藥設定",
+          text: "打開呢個連結，就可以將食藥設定匯入你部手機。",
+          url: url
+        });
+        return;
+      } catch (error) {
+        if (error && error.name === "AbortError") return;
+        // Fall back to copying the link.
+      }
+    }
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        throw new Error("Clipboard unavailable");
+      }
+      await navigator.clipboard.writeText(url);
+      showToast("已複製設定連結，可以傳畀老豆部手機");
+    } catch (error) {
+      window.prompt("複製呢個設定連結：", url);
+    }
+  }
+
+  /**
+   * Reads a #setup=... fragment, removes it from the address bar and returns
+   * fresh medications (new IDs) ready for the import confirmation dialog.
+   */
+  function readSetupShare() {
+    const rawHash = window.location.hash.replace(/^#/, "");
+    if (rawHash.indexOf("setup=") !== 0) return null;
+    const encoded = rawHash.slice("setup=".length);
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search + "#today"
+    );
+    const shared = Core.decodeSharePayload(encoded);
+    if (!shared || shared.length === 0) {
+      showToast("分享連結無效，或者冇藥物設定");
+      return null;
+    }
+    const usedIds = new Set();
+    const medications = [];
+    for (const item of shared) {
+      const med = normalizeMedication(Object.assign({}, item, { id: newId() }), usedIds);
+      if (med && med.times.length > 0) {
+        medications.push(med);
+        usedIds.add(med.id);
+      }
+    }
+    if (medications.length === 0) {
+      showToast("分享連結無效，或者冇藥物設定");
+      return null;
+    }
+    return medications;
+  }
+
+  function promptSetupImport(medications) {
+    const preview = medications.slice(0, 4).map(function (med) {
+      return "• " + med.name + "：" + displayMedicationTimes(med);
+    }).join("\n");
+    const extra = medications.length > 4
+      ? "\n…另外 " + (medications.length - 4) + " 種藥物"
+      : "";
+    showConfirm({
+      title: "匯入分享嘅食藥設定",
+      message: "呢個連結有 " + medications.length + " 種藥物設定：\n" +
+        preview + extra +
+        "\n\n匯入會取代目前嘅藥物設定，食藥記錄會保留。",
+      okLabel: "匯入",
+      onConfirm: function () {
+        applyImportedMedications(medications);
+      }
+    });
+  }
+
+  function applyImportedMedications(medications) {
+    store.medications = medications;
+    store.snoozes = {};
+    store.meta.calendarExported = false;
+    alertLog.clear();
+    activeAlarm = null;
+    hideAlarm();
+    closeAllNotifications();
+    saveStore();
+    renderAll();
+    setTab("meds", true);
+    tick();
+    showToast("已匯入 " + medications.length + " 種藥物設定");
+  }
+
   // ---- Calendar / backup ----------------------------------------------------
 
   function downloadCalendar() {
@@ -1542,6 +1710,13 @@
       store.meta.soundEnabled = ui.soundToggle.checked;
       saveStore();
     });
+    ui.largeTextToggle.addEventListener("change", function () {
+      store.meta.largeText = ui.largeTextToggle.checked;
+      applyTextSize();
+      saveStore();
+      showToast(ui.largeTextToggle.checked ? "已開啟特大字模式" : "已還原標準字體");
+    });
+    ui.shareSetupBtn.addEventListener("click", shareSetup);
     ui.installHeaderBtn.addEventListener("click", installApp);
     ui.installBtn.addEventListener("click", installApp);
     ui.exportDataBtn.addEventListener("click", exportBackup);
@@ -1564,6 +1739,20 @@
     });
     ui.timesList.addEventListener("input", function () {
       hideMedError();
+    });
+    ui.quickTimes.addEventListener("click", function (event) {
+      const button = event.target.closest("button[data-time]");
+      if (!button) return;
+      const time = Core.normalizeTime(button.dataset.time);
+      if (!time) return;
+      const existing = readTimesFromDialog().map(Core.normalizeTime);
+      if (existing.indexOf(time) !== -1) {
+        showToast("呢個時間已經加咗");
+        return;
+      }
+      hideMedError();
+      const input = appendTimeRow(time);
+      input.focus();
     });
     ui.medCloseBtn.addEventListener("click", closeMedDialog);
     ui.medCancelBtn.addEventListener("click", closeMedDialog);
@@ -1624,6 +1813,7 @@
       if (event.key !== STORE_KEY) return;
       store = loadStore();
       alertLog.clear();
+      applyTextSize();
       renderAll();
     });
 
@@ -1653,11 +1843,16 @@
   function init() {
     bindEvents();
     registerServiceWorker();
+    applyTextSize();
+    const sharedMedications = readSetupShare();
     if (window.location.hash) {
       setTab(initialTab(), false);
     }
     renderAll();
     consumeUrlAction();
+    if (sharedMedications) {
+      promptSetupImport(sharedMedications);
+    }
     tick();
     window.setInterval(tick, 1000);
   }

@@ -20,7 +20,10 @@
   const HISTORY_MAX_ENTRIES = 2000;
   const DAY_MS = 24 * 60 * 60 * 1000;
   const WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+  const SHARE_APP = "bp-med-reminder-web";
+  const SHARE_VERSION = 1;
   const textEncoder = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
+  const textDecoder = typeof TextDecoder !== "undefined" ? new TextDecoder() : null;
 
   function pad2(value) {
     return String(value).padStart(2, "0");
@@ -296,6 +299,97 @@
     return "";
   }
 
+  // ---- Shareable setup link --------------------------------------------------
+
+  function encodeBase64Url(text) {
+    if (!textEncoder) return "";
+    const bytes = textEncoder.encode(String(text));
+    let binary = "";
+    for (let index = 0; index < bytes.length; index++) {
+      binary += String.fromCharCode(bytes[index]);
+    }
+    return btoa(binary)
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+  }
+
+  function decodeBase64Url(encoded) {
+    if (!textDecoder) return "";
+    const value = String(encoded || "").replace(/-/g, "+").replace(/_/g, "/");
+    const padded = value + "=".repeat((4 - (value.length % 4)) % 4);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index++) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return textDecoder.decode(bytes);
+  }
+
+  /**
+   * Encodes medication settings (not history) into a URL-safe text payload.
+   * The receiver turns this back into a fresh set of medications.
+   */
+  function encodeSharePayload(medications) {
+    const clean = [];
+    for (const med of Array.isArray(medications) ? medications : []) {
+      if (!med) continue;
+      const name = String(med.name || "").trim();
+      const times = normalizeTimes(med.times);
+      if (!name || times.length === 0) continue;
+      clean.push({
+        name: name,
+        dosage: String(med.dosage || "").trim(),
+        note: String(med.note || "").trim(),
+        times: times,
+        enabled: med.enabled !== false
+      });
+    }
+    return encodeBase64Url(JSON.stringify({
+      app: SHARE_APP,
+      v: SHARE_VERSION,
+      medications: clean
+    }));
+  }
+
+  /**
+   * @returns {Array<object>|null} normalized medication settings, or null when
+   * the payload is damaged / belongs to another version.
+   */
+  function decodeSharePayload(encoded) {
+    if (typeof encoded !== "string" || encoded.length === 0) return null;
+    try {
+      const text = decodeBase64Url(encoded);
+      if (!text) return null;
+      const payload = JSON.parse(text);
+      if (
+        !payload ||
+        payload.app !== SHARE_APP ||
+        payload.v !== SHARE_VERSION ||
+        !Array.isArray(payload.medications)
+      ) {
+        return null;
+      }
+      const medications = [];
+      for (const item of payload.medications) {
+        if (!item || typeof item !== "object") continue;
+        const name = String(item.name || "").trim();
+        const times = normalizeTimes(item.times);
+        if (!name || times.length === 0) continue;
+        medications.push({
+          name: name,
+          dosage: String(item.dosage || "").trim(),
+          note: String(item.note || "").trim(),
+          times: times,
+          enabled: item.enabled !== false
+        });
+      }
+      return medications;
+    } catch (error) {
+      return null;
+    }
+  }
+
   // ---- Calendar (.ics) export ------------------------------------------------
 
   function escapeIcsText(value) {
@@ -436,6 +530,8 @@
     formatDisplayDay: formatDisplayDay,
     countdown: countdown,
     formatLateness: formatLateness,
+    encodeSharePayload: encodeSharePayload,
+    decodeSharePayload: decodeSharePayload,
     generateIcs: generateIcs
   };
 });

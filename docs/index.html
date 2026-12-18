@@ -118,6 +118,22 @@
         </div>
 
         <div class="card">
+          <div class="card-title">顯示</div>
+          <label class="switch-row">
+            <span>特大字模式</span>
+            <input id="largeTextToggle" class="switch" type="checkbox">
+          </label>
+          <p class="card-copy">適合視力冇咁好嘅時候，主頁、清單同按鈕嘅字會再大啲。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">分享食藥設定畀屋企人</div>
+          <p class="card-copy">產生一條連結，喺老豆部手機打開就可以匯入藥物同每日時間，唔使重新輸入。</p>
+          <button id="shareSetupBtn" class="btn btn-tonal" type="button">分享設定連結</button>
+          <p class="fine-print">連結只包含藥物名稱、份量、備註同時間，冇食藥記錄。請只傳畀你信任嘅人。</p>
+        </div>
+
+        <div class="card">
           <div class="card-title">安裝到主畫面</div>
           <p class="card-copy">安裝成 PWA 之後，可以好似普通 app 咁由主畫面打開，亦可以喺離線時使用。</p>
           <button id="installBtn" class="btn btn-tonal" type="button" hidden>安裝 App</button>
@@ -146,7 +162,7 @@
           <p>網頁版同 Android 版嘅資料分開儲存，唔會自動同步。呢個網頁唔會將你嘅資料上傳到任何伺服器。</p>
         </div>
 
-        <p class="about-line">血壓藥提提你（網頁版）v1.0.0 · <a href="https://github.com/D-HKD/bp-med-reminder" target="_blank" rel="noopener">原始碼</a> · <a href="https://github.com/D-HKD/bp-med-reminder/releases/latest" target="_blank" rel="noopener">Android 版</a></p>
+        <p class="about-line">血壓藥提提你（網頁版）v1.1.0 · <a href="https://github.com/D-HKD/bp-med-reminder" target="_blank" rel="noopener">原始碼</a> · <a href="https://github.com/D-HKD/bp-med-reminder/releases/latest" target="_blank" rel="noopener">Android 版</a></p>
       </section>
     </main>
   </div>
@@ -191,6 +207,12 @@
         </label>
         <div class="field">
           <span class="field-label">每日食藥時間</span>
+          <div id="quickTimes" class="quick-times" aria-label="常用食藥時間">
+            <button class="chip-btn" type="button" data-time="08:00">早上 8:00</button>
+            <button class="chip-btn" type="button" data-time="12:30">中午 12:30</button>
+            <button class="chip-btn" type="button" data-time="20:00">晚上 8:00</button>
+            <button class="chip-btn" type="button" data-time="22:00">睡前 10:00</button>
+          </div>
           <div id="timesList" class="times-list"></div>
           <button id="addTimeBtn" class="btn btn-tonal btn-block" type="button">＋ 加一個時間</button>
         </div>
@@ -239,7 +261,10 @@
     </div>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMessage"></span>
+    <button id="toastAction" class="toast-action" type="button" hidden></button>
+  </div>
 
   <noscript>
     <div class="noscript">呢個網頁版需要 JavaScript。請開啟 JavaScript 之後再試。</div>

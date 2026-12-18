@@ -80,8 +80,24 @@ test("reminder-core exposes the expected scheduling API", () => {
     "todayDoses",
     "pendingDoses",
     "historyPrune",
-    "generateIcs"
+    "generateIcs",
+    "encodeSharePayload",
+    "decodeSharePayload"
   ]) {
     assert.equal(typeof Core[name], "function", name);
   }
+});
+
+test("the v1.1 convenience controls are present in the page", () => {
+  const html = read("index.html");
+  for (const id of [
+    "quickTimes",
+    "largeTextToggle",
+    "shareSetupBtn",
+    "toastMessage",
+    "toastAction"
+  ]) {
+    assert.ok(html.includes('id="' + id + '"'), "index.html should contain #" + id);
+  }
+  assert.ok(html.includes("v1.1.0"), "the page should show the v1.1.0 version");
 });
