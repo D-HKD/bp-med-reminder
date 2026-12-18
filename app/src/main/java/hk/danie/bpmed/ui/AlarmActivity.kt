@@ -13,25 +13,31 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.WindowManager
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
+import hk.danie.bpmed.R
 import hk.danie.bpmed.core.TimeUtils
 import hk.danie.bpmed.data.ReminderStore
+import hk.danie.bpmed.data.SettingsStore
 import hk.danie.bpmed.databinding.ActivityAlarmBinding
 import hk.danie.bpmed.reminder.ReminderEngine
 import hk.danie.bpmed.reminder.ReminderIntents
+import hk.danie.bpmed.voice.VoiceReminder
 
-class AlarmActivity : AppCompatActivity() {
+class AlarmActivity : BaseActivity() {
 
     private lateinit var binding: ActivityAlarmBinding
     private var currentMedId: String? = null
+    private var currentMedName: String? = null
+    private var currentMedDosage: String? = null
     private var currentTime: String? = null
     private var currentScheduledAt: Long = 0L
     private var currentDoseKey: String? = null
+    private var spokenDoseKey: String? = null
     private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
+    private var voice: VoiceReminder? = null
     private var receiverRegistered = false
 
     private val stateReceiver = object : BroadcastReceiver() {
@@ -69,7 +75,7 @@ class AlarmActivity : AppCompatActivity() {
             val time = currentTime ?: return@setOnClickListener
             val recorded = ReminderEngine.markTaken(this, medId, time, currentScheduledAt)
             if (recorded) {
-                Toast.makeText(this, "已記錄：已食藥", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.alarm_taken_recorded, Toast.LENGTH_SHORT).show()
             }
             finish()
         }
@@ -87,9 +93,12 @@ class AlarmActivity : AppCompatActivity() {
         setIntent(intent)
         stopAlarm()
         currentMedId = null
+        currentMedName = null
+        currentMedDosage = null
         currentTime = null
         currentScheduledAt = 0L
         currentDoseKey = null
+        spokenDoseKey = null
         if (!loadFromIntent(intent)) {
             finish()
             return
@@ -111,6 +120,8 @@ class AlarmActivity : AppCompatActivity() {
         if (store.takenEntry(medId, scheduledAt) != null) return false
 
         currentMedId = medId
+        currentMedName = med.name
+        currentMedDosage = med.dosage
         currentTime = time
         currentScheduledAt = scheduledAt
         currentDoseKey = TimeUtils.doseKey(medId, scheduledAt)
@@ -174,6 +185,8 @@ class AlarmActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         stopAlarm()
+        voice?.shutdown()
+        voice = null
         super.onDestroy()
     }
 
@@ -214,9 +227,40 @@ class AlarmActivity : AppCompatActivity() {
                 }
             }
         }
+        announceDose()
+    }
+
+    private fun announceDose() {
+        if (!SettingsStore(this).voiceEnabled) return
+        val doseKey = currentDoseKey ?: return
+        if (spokenDoseKey == doseKey) return
+        val name = currentMedName ?: return
+        spokenDoseKey = doseKey
+        val speaker = voice ?: VoiceReminder(this) { speaking ->
+            setRingtoneDucked(speaking)
+        }.also { voice = it }
+        val dose = currentMedDosage.orEmpty()
+        val speech = buildString {
+            append("食藥時間到了。請食").append(name)
+            if (dose.isNotBlank()) append("，").append(dose)
+        }
+        speaker.speak(speech)
+    }
+
+    private fun setRingtoneDucked(ducked: Boolean) {
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            try {
+                val volume = if (ducked) 0.35f else 1f
+                player?.setVolume(volume, volume)
+            } catch (_: Exception) {
+                // Ignore; the alarm sound still plays.
+            }
+        }
     }
 
     private fun stopAlarm() {
+        voice?.stop()
         player?.let { p ->
             try {
                 p.stop()

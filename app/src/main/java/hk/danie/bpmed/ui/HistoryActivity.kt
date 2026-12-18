@@ -1,8 +1,9 @@
 package hk.danie.bpmed.ui
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import android.widget.Toast
 import androidx.core.view.isVisible
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import hk.danie.bpmed.R
 import hk.danie.bpmed.core.TimeUtils
 import hk.danie.bpmed.data.ReminderStore
@@ -10,12 +11,13 @@ import hk.danie.bpmed.databinding.ActivityHistoryBinding
 import hk.danie.bpmed.databinding.ItemHistoryBinding
 import hk.danie.bpmed.databinding.ItemHistoryDayBinding
 import hk.danie.bpmed.model.HistoryEntry
+import hk.danie.bpmed.reminder.ReminderEngine
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-class HistoryActivity : AppCompatActivity() {
+class HistoryActivity : BaseActivity() {
 
     private lateinit var binding: ActivityHistoryBinding
     private val zone: ZoneId get() = ZoneId.systemDefault()
@@ -74,5 +76,21 @@ class HistoryActivity : AppCompatActivity() {
         }
         parts += "應食 $scheduledLabel$lateSuffix"
         item.tvHistoryDetail.text = parts.joinToString(" · ")
+        item.btnUndo.setOnClickListener { confirmUndo(entry) }
+    }
+
+    private fun confirmUndo(entry: HistoryEntry) {
+        val label = entry.medName.ifBlank { "藥物" }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.settings_undo_title)
+            .setMessage(getString(R.string.undo_taken_message, label))
+            .setNegativeButton("取消", null)
+            .setPositiveButton(R.string.undo) { _, _ ->
+                if (ReminderEngine.undoMarkedTaken(this, entry)) {
+                    Toast.makeText(this, R.string.undo_taken_done, Toast.LENGTH_SHORT).show()
+                }
+                render()
+            }
+            .show()
     }
 }

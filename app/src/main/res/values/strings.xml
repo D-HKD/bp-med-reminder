@@ -5,6 +5,7 @@
     <string name="main_title">血壓藥提提你</string>
     <string name="main_subtitle">老豆嘅食藥提醒</string>
     <string name="history_button">記錄</string>
+    <string name="settings_button">設定</string>
     <string name="next_label">下次食藥</string>
     <string name="next_none_time">未設定</string>
     <string name="next_none_med">撳右下角「新增藥物」開始設定</string>
@@ -24,7 +25,28 @@
     <string name="permission_help_body">• 小米 / 紅米：設定 › 應用程式 › 血壓藥提提你 › 自啟動，並將省電策略設為「無限制」。\n• 華為：手機管家 › 應用程式啟動管理 › 手動管理 › 允許自啟動同後台活動。\n• OPPO / vivo / OnePlus：設定 › 電池 › 背景耗電管理 › 允許背景運作；亦可以喺最近使用嘅應用程式畫面鎖定本 app。\n• Samsung：設定 › 電池 › 背景使用限制 › 永不睡眠嘅應用程式 › 加入本 app。</string>
     <string name="permission_test_button">試一次通知</string>
     <string name="permission_privacy">所有藥物同食藥記錄只會儲存喺呢部手機，唔會上傳到任何伺服器。</string>
-    <string name="permission_version">血壓藥提提你 v1.0.0</string>
+    <string name="permission_version">血壓藥提提你 v1.1.0</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_display_title">顯示</string>
+    <string name="settings_large_text">特大字模式</string>
+    <string name="settings_large_text_desc">主頁、清單、按鈕同輸入格嘅字會再大啲，適合視力冇咁好嘅時候。</string>
+    <string name="settings_voice_title">語音</string>
+    <string name="settings_voice">到鐘時讀出藥名</string>
+    <string name="settings_voice_desc">提醒畫面會用系統語音讀出藥名同份量。預設開啟，可以隨時喺呢度關閉；如果手機冇語音引擎或粵語語音，會自動用其他語言讀出或者略過。</string>
+    <string name="settings_backup_title">備份與還原</string>
+    <string name="settings_backup_desc">備份會包含藥物設定、食藥記錄、特大字模式同語音開關，只會儲存喺你揀嘅檔案，唔會上傳。</string>
+    <string name="settings_export_backup">匯出備份</string>
+    <string name="settings_import_backup">匯入備份</string>
+    <string name="settings_widget_title">主畫面小工具</string>
+    <string name="settings_widget_desc">小工具會顯示下次食藥時間同藥名；到鐘／未確認時，可以喺主畫面一撳「已食藥」。</string>
+    <string name="settings_pin_widget">將小工具加到主畫面</string>
+    <string name="settings_widget_help">如果一鍵加唔到：長按主畫面 → 小工具 → 血壓藥提提你。</string>
+    <string name="settings_undo_title">撤銷已食記錄</string>
+    <string name="undo_taken_message">確定要撤銷「%1$s」呢次已食記錄？撤銷之後，呢次提醒會恢復。</string>
+    <string name="undo">撤銷</string>
+    <string name="undo_taken_done">已撤銷已食記錄</string>
+    <string name="undo_taken_snackbar">已記錄：已食藥</string>
 
     <string name="back">‹ 返回</string>
     <string name="edit_new_title">新增藥物</string>
@@ -33,6 +55,11 @@
     <string name="edit_dosage_hint">份量（例如：1 粒，可留空）</string>
     <string name="edit_note_hint">備註（例如：飯後食，可留空）</string>
     <string name="edit_times_title">每日食藥時間</string>
+    <string name="edit_quick_times_label">常用時間（撳一下即加）</string>
+    <string name="time_chip_morning">早上 8:00</string>
+    <string name="time_chip_noon">中午 12:30</string>
+    <string name="time_chip_evening">晚上 8:00</string>
+    <string name="time_chip_bedtime">睡前 10:00</string>
     <string name="edit_add_time">＋ 加一個時間</string>
     <string name="edit_reminder_switch">開啟提醒</string>
     <string name="edit_save">儲存</string>
@@ -51,6 +78,14 @@
     <string name="alarm_taken">已食藥</string>
     <string name="alarm_snooze">遲 10 分鐘再提我</string>
     <string name="alarm_hint">撳「已食藥」之後，提醒會自動停止。</string>
+    <string name="alarm_taken_recorded">已記錄：已食藥（可喺記錄頁撤銷）</string>
+
+    <string name="widget_label">下次食藥</string>
+    <string name="widget_description">顯示下次食藥時間同藥名，到鐘可以一撳「已食藥」。</string>
+    <string name="widget_headline_default">下次食藥</string>
+    <string name="widget_taken">已食藥</string>
+    <string name="widget_wait">未夠鐘</string>
+    <string name="widget_empty">撳一下打開 app 新增藥物</string>
 
     <string name="test_notification_sent">已發出測試通知，你應該會聽到提示聲。</string>
     <string name="test_notification_blocked">請先開啟通知權限。</string>

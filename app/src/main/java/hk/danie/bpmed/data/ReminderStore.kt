@@ -72,6 +72,21 @@ class ReminderStore(context: Context) {
     fun takenEntry(medId: String, scheduledAt: Long): HistoryEntry? =
         history().firstOrNull { it.medId == medId && it.scheduledAt == scheduledAt }
 
+    /**
+     * Removes a record only when it still refers to the exact taken event the
+     * user saw, so an undo cannot delete a later re-recorded dose.
+     */
+    @Synchronized
+    fun removeHistory(medId: String, scheduledAt: Long, takenAt: Long): Boolean {
+        val current = history()
+        val remaining = current.filterNot {
+            it.medId == medId && it.scheduledAt == scheduledAt && it.takenAt == takenAt
+        }
+        if (remaining.size == current.size) return false
+        saveHistory(remaining)
+        return true
+    }
+
     @Synchronized
     fun pruneHistory() {
         saveHistory(HistoryLogic.prune(history(), System.currentTimeMillis()))

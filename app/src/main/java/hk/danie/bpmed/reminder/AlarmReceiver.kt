@@ -7,6 +7,7 @@ import android.widget.Toast
 import hk.danie.bpmed.core.TimeUtils
 import hk.danie.bpmed.data.ReminderStore
 import hk.danie.bpmed.notify.Notifier
+import hk.danie.bpmed.widget.NextDoseWidgetProvider
 import java.time.ZoneId
 
 class AlarmReceiver : BroadcastReceiver() {
@@ -102,6 +103,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 scheduler.cancelRepeat(slot)
                 scheduler.cancelSnooze(slot)
                 Notifier.cancelDose(context, doseKey)
+                NextDoseWidgetProvider.updateAll(context)
                 return
             }
         } else if (isSnooze) {
@@ -128,5 +130,6 @@ class AlarmReceiver : BroadcastReceiver() {
         } else {
             scheduler.cancelRepeat(slot)
         }
+        NextDoseWidgetProvider.updateAll(context)
     }
 }

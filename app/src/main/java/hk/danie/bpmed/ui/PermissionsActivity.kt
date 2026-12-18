@@ -6,7 +6,6 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import hk.danie.bpmed.R
@@ -16,7 +15,7 @@ import hk.danie.bpmed.notify.Notifier
 import hk.danie.bpmed.reminder.ReminderEngine
 import hk.danie.bpmed.util.PermissionUtils
 
-class PermissionsActivity : AppCompatActivity() {
+class PermissionsActivity : BaseActivity() {
 
     companion object {
         private const val UI_PREFS = "bp_ui_prefs"

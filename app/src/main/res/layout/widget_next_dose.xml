@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_widget"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/widgetHeadline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/widget_headline_default"
+        android:textColor="@color/teal_100"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/widgetTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:includeFontPadding="false"
+        android:textColor="@color/white"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widgetMed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/widget_empty"
+        android:textColor="@color/teal_100"
+        android:textSize="16sp" />
+
+    <Button
+        android:id="@+id/widgetTaken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_widget_button"
+        android:fontFamily="sans-serif-medium"
+        android:minHeight="48dp"
+        android:stateListAnimator="@null"
+        android:text="@string/widget_taken"
+        android:textAllCaps="false"
+        android:textColor="@color/teal_700"
+        android:textSize="18sp" />
+
+</LinearLayout>

@@ -7,6 +7,7 @@ import hk.danie.bpmed.core.TimeUtils
 import hk.danie.bpmed.data.ReminderStore
 import hk.danie.bpmed.model.HistoryEntry
 import hk.danie.bpmed.notify.Notifier
+import hk.danie.bpmed.widget.NextDoseWidgetProvider
 import java.time.Instant
 import java.time.ZoneId
 
@@ -45,6 +46,7 @@ object ReminderEngine {
         }
         store.saveScheduledSlots(newSlots)
         restorePending(context)
+        NextDoseWidgetProvider.updateAll(context)
     }
 
     /** Re-posts reminders for today's (and just-past-midnight) unacknowledged doses. */
@@ -130,7 +132,20 @@ object ReminderEngine {
         }
 
         broadcastState(context, doseKey)
+        NextDoseWidgetProvider.updateAll(context)
         return recorded
+    }
+
+    /**
+     * Undoes a previous "taken" action and restores the due reminder if the
+     * dose is still inside its alert window.
+     */
+    fun undoMarkedTaken(context: Context, entry: HistoryEntry): Boolean {
+        val store = ReminderStore(context)
+        if (!store.removeHistory(entry.medId, entry.scheduledAt, entry.takenAt)) return false
+        rebuildAll(context)
+        broadcastState(context, TimeUtils.doseKey(entry.medId, entry.scheduledAt))
+        return true
     }
 
     /** Postpones the current reminder by ten minutes. */
@@ -156,6 +171,7 @@ object ReminderEngine {
         scheduler.scheduleSnooze(slot, medId, time, scheduledAt, until)
         Notifier.cancelDose(context, doseKey)
         broadcastState(context, doseKey)
+        NextDoseWidgetProvider.updateAll(context)
     }
 
     private fun scheduleNextFor(context: Context, medId: String, time: String) {

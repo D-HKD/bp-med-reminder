@@ -4,7 +4,7 @@
 
 - **Android 版**：Kotlin + Android Views（Material 3）；Android 8.0（API 26）或以上；[下載 APK](https://github.com/D-HKD/bp-med-reminder/releases/latest)
 - **網頁版（PWA）**：HTML / CSS / JavaScript，免安裝，[立即使用](https://d-hkd.github.io/bp-med-reminder/)
-- **版本**：Android v1.0.0；網頁版 v1.1.0
+- **版本**：Android v1.1.0；網頁版 v1.1.0
 - **私隱**：Android 版冇 INTERNET 權限，資料只留手機；網頁版冇後端，資料只存喺瀏覽器
 
 > ⚠️ 呢個 app 只係提醒工具，唔會提供醫療建議。藥名、份量、食藥時間同漏食處理方法，請跟從醫生或藥劑師指示。
@@ -24,7 +24,7 @@
 - **特大字模式**：設定 › 顯示 › 特大字模式，主頁、清單、按鈕同輸入格都會再大啲，適合視力冇咁好嘅時候。
 - **分享食藥設定**：設定 › 分享食藥設定畀屋企人，可以產生一條連結；喺另一部手機打開就可以匯入藥物同每日時間，唔使重新輸入。
 - **日曆提醒（最可靠）**：下載 `.ics` 日曆檔，再匯入 Google 日曆、Apple 日曆或手機日曆；每個食藥時間每日重複，手機日曆 app 會負責響鬧，關咗網頁都收到。
-- **備份與還原**：可以匯出／匯入 JSON 備份；資料只存喺瀏覽器 `localStorage`，唔會上傳。
+- **備份與還原**：可以匯出／匯入 JSON 備份；Android 版匯出嘅備份亦可以喺呢度匯入。資料只存喺瀏覽器 `localStorage`，唔會上傳。
 - **離線用**：第一次成功載入之後，Service Worker 會快取靜態檔案。
 - **安裝成 PWA**：Android Chrome 右上角 ⋮ →「安裝應用程式」；iPhone Safari 分享掣 →「加入主畫面」。
 
@@ -56,12 +56,19 @@
 - **重提機制**：未確認已食之前，每 5 分鐘再提一次，最多維持 2 小時。撳「遲 10 分鐘」就會 10 分鐘後再响。
 - **今日清單**：主頁顯示今日每一劑嘅狀態：未夠鐘、未食（可以撳一下確認）、已食（連時間）、已錯過（可以撳一下補記）。
 - **記錄**：保留最近 180 日、最多 2000 條已食記錄，顯示應食時間同實際食藥時間（遲咗幾多分鐘都睇到）。
+- **撤銷已食記錄**：主頁確認已食之後會有「撤銷」掣；記錄頁每一條記錄亦可以逐條撤銷。撤銷之後，如果該次提醒仲喺 2 小時時段內，會重新提醒。
+- **常用時間快捷掣**：新增藥物時可以一下加「早上 8:00／中午 12:30／晚上 8:00／睡前 10:00」。
+- **特大字模式**：設定 › 顯示 › 特大字模式，所有畫面嘅文字同按鈕都會再大啲。
+- **主畫面小工具**：設定 › 主畫面小工具 ›「將小工具加到主畫面」。小工具顯示下次食藥時間同藥名；到鐘／未確認時可以一撳「已食藥」。
+- **語音讀出藥名**：到鐘嗰陣用系統語音讀出藥名同份量；可以在 設定 › 語音 自行開啟或關閉（預設開啟）。如果手機冇語音引擎或粵語語音，會自動用其他語言讀出或者略過。
+- **備份與還原**：設定 › 備份與還原，可以匯出／匯入 JSON。備份包括藥物、食藥記錄、特大字同語音設定；Android 同網頁版嘅備份格式相容（藥物同食藥記錄可以互相匯入，但特大字同語音設定只會喺 Android 套用）。
+- **設定頁**：主頁右上角「設定」可以改特大字、語音、備份同小工具。
 - **權限檢查頁**：一次過睇通知、準時鬧鐘、鎖屏彈出、電池最佳化嘅狀態，附送測試通知同各牌子手機設定小貼士。
 - **完全本地**：藥物設定、食藥記錄、待確認狀態都只存喺 app 私人儲存空間；冇網絡權限、冇追蹤、冇廣告、冇雲端同步。
 
 ## 下載與安裝
 
-1. 去 GitHub 呢個 repo 嘅 **Releases** 下載已簽署嘅 `bp-med-reminder-1.0.0.apk`。
+1. 去 GitHub 呢個 repo 嘅 **Releases** 下載已簽署嘅 `bp-med-reminder-1.1.0.apk`。
    - 如果仲未有 Release，可以去 **Actions** 揀最新成功嘅 build，下載 `bp-med-reminder-debug-apk` artifact（測試用）。
 2. 將 APK 傳去 Android 手機，用檔案管理員打開。
 3. 如果系統問「允許安裝不明應用程式」，請允許你使用緊嘅檔案管理員或瀏覽器。
@@ -80,10 +87,13 @@
 3. 撳「試一次通知」，應該會聽到提示聲、見到通知。
 4. 返主頁，撳右下角「新增藥物」：
    - 輸入藥名（例如「血壓藥」）、份量（例如「1 粒」）、備註（例如「飯後食」）。
-   - 設定每日食藥時間：預設早上 8:00；撳「＋ 加一個時間」可以加晚上 8:00 等。
+   - 設定每日食藥時間：預設早上 8:00；可以直接撳常用時間快捷掣，或者撳「＋ 加一個時間」逐個加。
    - 確保「開啟提醒」開住，然後撳「儲存」。
 5. 返主頁，確認「下次食藥」同「今日食藥」有顯示。
-6. 叫老豆試一次：將手機鎖屏，等提醒响，撳「已食藥」，然後去「記錄」睇下有冇新增。
+6. 去主頁右上角「設定」：
+   - 可以開關「特大字模式」同「到鐘時讀出藥名」。
+   - 可以撳「將小工具加到主畫面」。
+7. 叫老豆試一次：將手機鎖屏，等提醒响，撳「已食藥」，然後去「記錄」睇下有冇新增。
 
 ### 各牌子手機額外設定
 
@@ -98,14 +108,17 @@ Android 每次改版都會加強省電限制，唔同牌子嘅出廠設定亦都
 
 ## 日常使用
 
-- **響嗰陣**：撳「已食藥」記錄；如果仲未食，可以撳「遲 10 分鐘再提我」。
+- **響嗰陣**：撳「已食藥」記錄（如果開啟咗語音，會讀出藥名同份量）；如果仲未食，可以撳「遲 10 分鐘再提我」。
 - **通知欄**：未確認嘅提醒會一直留喺通知欄，可以直接喺通知撳「已食藥」或「遲 10 分鐘」。
 - **主頁**：
   - 綠色「已食 08:05」＝已記錄。
   - 黃色「未食 · 撳一下確認」＝已到時間，未確認。
   - 紅色「已錯過 · 撳一下補記」＝超過咗 2 小時提醒時段，仍然可以補記。
+- **撤銷**：主頁確認已食之後，可以即刻撳 Snackbar 嘅「撤銷」；過咗之後亦可以去「記錄」逐條撤銷。撤銷之後會恢復該次提醒（如果仲喺 2 小時時段內）。
 - **記錄**：主頁右上角「記錄」可以睇最近 180 日嘅已食記錄。
-- **修改／刪除**：主頁「藥物設定」撳藥物卡片可以改時間、份量、備註；右上角掣可以暫停提醒；編輯頁最底可以刪除藥物。
+- **修改／刪除**：主頁「藥物設定」撳藥物卡片可以改時間、份量、備註；右邊掣可以暫停提醒；編輯頁最底可以刪除藥物。
+- **設定**：主頁右上角「設定」可以改特大字、語音、備份／還原同加主畫面小工具。
+- **語音**：預設開啟；唔想有語音嘅話，去「設定」›「語音」›「到鐘時讀出藥名」關閉。
 - **測試**：主頁權限提示卡 ›「試一次通知」可以隨時測試通知同提示聲。
 
 ## 提醒機制（俾想了解多啲嘅你）
@@ -124,7 +137,7 @@ Android 每次改版都會加強省電限制，唔同牌子嘅出廠設定亦都
 
 - Manifest **冇宣告 INTERNET 權限**，所以 app 技術上唔可以將資料傳去任何地方。
 - 藥物、記錄、待確認狀態存喺 `SharedPreferences`；`android:allowBackup="false"`，所以唔會自動備份去雲端。
-- 所有資料只喺呢部手機。轉機或解除安裝之前請自行備份（目前冇內建匯出功能）。
+- 所有資料只喺呢部手機。轉機或解除安裝之前，請去 app 嘅「設定」›「備份與還原」›「匯出備份」，將備份檔儲存到你信任嘅位置。
 - 如需清除所有資料：Android 設定 › 應用程式 › 血壓藥提提你 › 儲存空間 › 清除資料（會刪除所有藥物同記錄）。
 - 網頁版由 GitHub Pages 提供靜態檔案；冇後端、冇分析、冇廣告，你輸入嘅藥物同記錄只會存喺你部機瀏覽器嘅 `localStorage`，唔會上傳。網頁版同 Android 版資料唔會同步。
 
@@ -178,12 +191,14 @@ node --test tests/web/reminder-core.test.cjs tests/web/static-site.test.cjs
 
 ```
 app/src/main/java/hk/danie/bpmed/
-├── core/        TimeUtils、ScheduleLogic、HistoryLogic、DoseCodec（純 Kotlin，有 unit test）
-├── data/        ReminderStore（SharedPreferences 本地儲存）
+├── core/        TimeUtils、ScheduleLogic、HistoryLogic、DoseCodec、BackupCodec、NextDoseWidgetLogic
+├── data/        ReminderStore、SettingsStore（SharedPreferences 本地儲存）
 ├── model/       Medication、HistoryEntry、DoseStatus
 ├── notify/      Notifier（通知頻道、通知、已食／遲啲 action）
 ├── reminder/    AlarmScheduler、AlarmReceiver、BootReceiver、ReminderEngine
-├── ui/          MainActivity、EditMedicationActivity、AlarmActivity、HistoryActivity、PermissionsActivity
+├── ui/          MainActivity、EditMedicationActivity、AlarmActivity、HistoryActivity、PermissionsActivity、SettingsActivity、BaseActivity
+├── voice/       VoiceReminder（系統 TTS 語音讀藥名）
+├── widget/      NextDoseWidgetProvider（主畫面小工具）
 └── util/        PermissionUtils
 
 docs/            網頁版 PWA（index.html、app.js、styles.css、reminder-core.js、sw.js、manifest.json、icons/）
@@ -191,7 +206,7 @@ screenshots/web/ 網頁版截圖
 tests/web/       網頁版 Node 測試
 ```
 
-Android 單元測試覆蓋：下次食藥時間計算、狀態（未夠鐘／未食／已食／已錯過）、今日清單排序、已食記錄去重同過期清理、JSON 編解碼容錯。另外有 Robolectric 測試，會真正建立主頁、新增藥物頁、鬧鐘頁、通知 action 同 snooze 流程，檢查 UI 通唔通。網頁版核心測試覆蓋相同嘅排程、狀態、歷史清理同 `.ics` 產生；本地亦用 headless Chrome 跑過新增／編輯／刪除、通知、snooze、URL 及 Service Worker action、離線等完整流程。
+Android 單元測試覆蓋：下次食藥時間計算、狀態（未夠鐘／未食／已食／已錯過）、今日清單排序、已食記錄去重同過期清理、JSON 編解碼容錯、備份檔 round-trip、小工具狀態同語音呼叫。另外有 Robolectric 測試，會真正建立主頁、設定頁、新增藥物頁、鬧鐘頁、主畫面小工具、通知 action、snooze、撤銷、常用時間、特大字同語音開關流程，檢查 UI 通唔通。網頁版核心測試覆蓋相同嘅排程、狀態、歷史清理同 `.ics` 產生；本地亦用 headless Chrome 跑過新增／編輯／刪除、通知、snooze、URL 及 Service Worker action、分享設定、特大字、備份匯入同離線等完整流程。
 
 ## License
 

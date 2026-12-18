@@ -5,10 +5,10 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import hk.danie.bpmed.R
 import hk.danie.bpmed.core.DoseView
 import hk.danie.bpmed.core.ScheduleLogic
@@ -27,7 +27,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val zone: ZoneId get() = ZoneId.systemDefault()
@@ -41,6 +41,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnHistory.setOnClickListener {
             startActivity(Intent(this, HistoryActivity::class.java))
+        }
+        binding.btnSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
         }
         binding.btnPermissions.setOnClickListener {
             startActivity(Intent(this, PermissionsActivity::class.java))
@@ -203,7 +206,28 @@ class MainActivity : AppCompatActivity() {
                     dose.scheduledAt
                 )
                 if (recorded) {
-                    Toast.makeText(this, "已記錄：已食藥", Toast.LENGTH_SHORT).show()
+                    val entry = ReminderStore(this).takenEntry(
+                        dose.medication.id,
+                        dose.scheduledAt
+                    )
+                    if (entry != null) {
+                        Snackbar.make(
+                            binding.root,
+                            getString(R.string.undo_taken_snackbar),
+                            Snackbar.LENGTH_LONG
+                        ).setAction(getString(R.string.undo)) {
+                            if (ReminderEngine.undoMarkedTaken(this, entry)) {
+                                Toast.makeText(
+                                    this,
+                                    getString(R.string.undo_taken_done),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            render()
+                        }.show()
+                    } else {
+                        Toast.makeText(this, "已記錄：已食藥", Toast.LENGTH_SHORT).show()
+                    }
                 }
                 render()
             }

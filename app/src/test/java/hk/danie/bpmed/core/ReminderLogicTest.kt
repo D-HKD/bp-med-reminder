@@ -4,6 +4,8 @@ import hk.danie.bpmed.model.DoseStatus
 import hk.danie.bpmed.model.HistoryEntry
 import hk.danie.bpmed.model.Medication
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -190,5 +192,96 @@ class ReminderLogicTest {
         assertEquals("仲有 2 小時 5 分", TimeUtils.countdown(now + 125 * 60_000L, now))
         assertEquals("仲有 1 小時", TimeUtils.countdown(now + 60 * 60_000L, now))
         assertEquals("而家", TimeUtils.countdown(now, now))
+    }
+
+    @Test
+    fun backupCodec_roundTripsAndAcceptsWebShape() {
+        val med = Medication(
+            id = "id-1",
+            name = "血壓藥",
+            dosage = "1 粒",
+            note = "飯後食",
+            times = listOf("20:00", "08:00"),
+            enabled = false
+        )
+        val entry = HistoryEntry(
+            medId = "id-1",
+            medName = "血壓藥",
+            dosage = "1 粒",
+            time = "08:00",
+            scheduledAt = at("2026-01-15", "08:00"),
+            takenAt = at("2026-01-15", "08:05")
+        )
+
+        val encoded = BackupCodec.encode(
+            medications = listOf(med),
+            history = listOf(entry),
+            largeText = true,
+            voiceEnabled = false
+        )
+        val decoded = BackupCodec.decode(encoded)
+        assertNotNull(decoded)
+        assertEquals(listOf(med.copy(times = listOf("08:00", "20:00"))), decoded!!.medications)
+        assertEquals(listOf(entry), decoded.history)
+        assertEquals(true, decoded.largeText)
+        assertEquals(false, decoded.voiceEnabled)
+
+        val webShape = """
+            {
+              "app": "bp-med-reminder-web",
+              "version": 1,
+              "medications": [
+                {"id": "web-1", "name": "血壓藥", "times": ["08:00"], "enabled": true}
+              ],
+              "history": []
+            }
+        """.trimIndent()
+        val webDecoded = BackupCodec.decode(webShape)
+        assertNotNull(webDecoded)
+        assertEquals("血壓藥", webDecoded!!.medications.single().name)
+        assertNull(webDecoded.largeText)
+        assertNull(webDecoded.voiceEnabled)
+
+        assertNull(BackupCodec.decode("not json"))
+        assertNull(BackupCodec.decode("""{"medications":[]}"""))
+    }
+
+    @Test
+    fun widgetSnapshot_showsDueAndUpcomingStates() {
+        val med = Medication(
+            id = "bp",
+            name = "血壓藥",
+            dosage = "1 粒",
+            times = listOf("08:00", "20:00")
+        )
+
+        val upcoming = NextDoseWidgetLogic.snapshot(
+            listOf(med),
+            emptyList(),
+            at("2026-01-15", "07:00"),
+            zone
+        )
+        assertEquals(NextDoseWidgetState.Mode.UPCOMING, upcoming.mode)
+        assertFalse(upcoming.canTake)
+        assertEquals("下次食藥", upcoming.headline)
+        assertEquals("今日 早上 8:00", upcoming.timeText)
+        assertEquals("血壓藥 · 1 粒", upcoming.medText)
+
+        val due = NextDoseWidgetLogic.snapshot(
+            listOf(med),
+            emptyList(),
+            at("2026-01-15", "09:00"),
+            zone
+        )
+        assertEquals(NextDoseWidgetState.Mode.DUE, due.mode)
+        assertTrue(due.canTake)
+        assertEquals("而家要食藥", due.headline)
+        assertEquals("早上 8:00", due.timeText)
+        assertEquals("bp", due.medId)
+
+        val none = NextDoseWidgetLogic.snapshot(emptyList(), emptyList(), at("2026-01-15", "09:00"), zone)
+        assertEquals(NextDoseWidgetState.Mode.NONE, none.mode)
+        assertEquals("未設定", none.headline)
+        assertFalse(none.canTake)
     }
 }

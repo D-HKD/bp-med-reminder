@@ -43,6 +43,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.AlarmActivity"
             android:excludeFromRecents="true"
             android:exported="false"
@@ -52,6 +56,18 @@
         <receiver
             android:name=".reminder.AlarmReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".widget.NextDoseWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_dose_widget_info" />
+        </receiver>
 
         <receiver
             android:name=".reminder.BootReceiver"

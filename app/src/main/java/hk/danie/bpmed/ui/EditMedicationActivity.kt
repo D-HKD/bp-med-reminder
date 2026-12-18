@@ -3,7 +3,6 @@ package hk.danie.bpmed.ui
 import android.app.TimePickerDialog
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -17,7 +16,7 @@ import hk.danie.bpmed.reminder.ReminderEngine
 import java.time.LocalTime
 import java.util.Locale
 
-class EditMedicationActivity : AppCompatActivity() {
+class EditMedicationActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_MED_ID = "med_id"
@@ -36,6 +35,10 @@ class EditMedicationActivity : AppCompatActivity() {
         binding.btnAddTime.setOnClickListener { pickTime() }
         binding.btnSave.setOnClickListener { save() }
         binding.etName.doAfterTextChanged { binding.tilName.error = null }
+        binding.chipTimeMorning.setOnClickListener { addQuickTime("08:00") }
+        binding.chipTimeNoon.setOnClickListener { addQuickTime("12:30") }
+        binding.chipTimeEvening.setOnClickListener { addQuickTime("20:00") }
+        binding.chipTimeBedtime.setOnClickListener { addQuickTime("22:00") }
 
         val medId = intent.getStringExtra(EXTRA_MED_ID)
         if (medId != null) {
@@ -79,6 +82,15 @@ class EditMedicationActivity : AppCompatActivity() {
         }
     }
 
+    private fun addQuickTime(time: String) {
+        if (times.contains(time)) {
+            Toast.makeText(this, "呢個時間已經設定咗", Toast.LENGTH_SHORT).show()
+            return
+        }
+        times.add(time)
+        renderTimes()
+    }
+
     private fun pickTime() {
         val initial: LocalTime = when {
             times.isEmpty() -> LocalTime.of(8, 0)
@@ -89,12 +101,7 @@ class EditMedicationActivity : AppCompatActivity() {
             this,
             { _, hour, minute ->
                 val formatted = String.format(Locale.US, "%02d:%02d", hour, minute)
-                if (times.contains(formatted)) {
-                    Toast.makeText(this, "呢個時間已經設定咗", Toast.LENGTH_SHORT).show()
-                } else {
-                    times.add(formatted)
-                    renderTimes()
-                }
+                addQuickTime(formatted)
             },
             initial.hour,
             initial.minute,
